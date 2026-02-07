@@ -1,0 +1,45 @@
+---
+title: observeOn
+category: utilities
+description: Переключает планировщик для уведомлений наблюдателю.
+related:
+  - subscribeOn
+  - delay
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`observeOn` нужен, когда требуется контролировать, где выполняются `next`/`complete`.
+
+## Примеры
+
+<Example level="beginner" title="Сдвинуть уведомления">
+
+```ts
+import { of, asyncScheduler } from 'rxjs';
+import { observeOn } from 'rxjs/operators';
+
+of(1, 2, 3).pipe(observeOn(asyncScheduler)).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Разгрузить UI-поток">
+
+```ts
+import { from, asyncScheduler } from 'rxjs';
+import { observeOn, map } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(
+  observeOn(asyncScheduler),
+  map((data) => data)
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Не влияет на подписку на источник, только на уведомления.

@@ -1,0 +1,45 @@
+---
+title: Subject
+category: multicasting
+description: Acts as both an Observable and an Observer.
+related:
+  - BehaviorSubject
+  - ReplaySubject
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `Subject` when you want to push values into a stream manually.
+
+## Examples
+
+<Example level="beginner" title="Manual emissions">
+
+```ts
+import { Subject } from 'rxjs';
+
+const subject = new Subject<number>();
+
+subject.subscribe(console.log);
+subject.next(1);
+subject.next(2);
+```
+
+</Example>
+
+<Example level="pro" title="Event bus">
+
+```ts
+import { Subject } from 'rxjs';
+
+type Event = { type: 'open' } | { type: 'close' };
+const events$ = new Subject<Event>();
+```
+
+</Example>
+
+## Pitfalls
+
+- `Subject` does not store the latest value.

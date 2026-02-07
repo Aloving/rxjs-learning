@@ -1,0 +1,45 @@
+---
+title: take
+category: filtering
+description: Берёт первые N значений и завершает поток.
+related:
+  - first
+  - takeUntil
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`take` полезен, когда нужно ограничить количество эмиссий.
+
+## Примеры
+
+<Example level="beginner" title="Взять первые 3 значения">
+
+```ts
+import { interval } from 'rxjs';
+import { take } from 'rxjs/operators';
+
+interval(500).pipe(take(3)).subscribe(console.log);
+// 0
+// 1
+// 2
+```
+
+</Example>
+
+<Example level="pro" title="Ограничение потока событий">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { take } from 'rxjs/operators';
+
+const firstThreeClicks$ = fromEvent(document, 'click').pipe(take(3));
+```
+
+</Example>
+
+## Ловушки
+
+- После `take` поток завершится автоматически.

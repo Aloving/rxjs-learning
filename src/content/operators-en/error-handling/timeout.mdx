@@ -1,0 +1,47 @@
+---
+title: timeout
+category: error-handling
+description: Errors if no value arrives within a time limit.
+related:
+  - catchError
+  - retry
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `timeout` when you need an upper bound on waiting time.
+
+## Examples
+
+<Example level="beginner" title="Limit waiting">
+
+```ts
+import { timer } from 'rxjs';
+import { timeout } from 'rxjs/operators';
+
+timer(2000).pipe(timeout(1000)).subscribe({
+  error: console.error,
+});
+```
+
+</Example>
+
+<Example level="pro" title="Combine with error handling">
+
+```ts
+import { from, of } from 'rxjs';
+import { catchError, timeout } from 'rxjs/operators';
+
+from(fetch('/api/data')).pipe(
+  timeout(1000),
+  catchError(() => of({ fallback: true }))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Timeout raises an error you should handle.

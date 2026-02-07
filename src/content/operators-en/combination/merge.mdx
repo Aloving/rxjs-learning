@@ -1,0 +1,46 @@
+---
+title: merge
+category: combination
+description: Merges multiple streams into one without changing values.
+related:
+  - concat
+  - race
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `merge` when you need to listen to multiple sources at once.
+
+## Examples
+
+<Example level="beginner" title="Merge clicks and keys">
+
+```ts
+import { merge, fromEvent } from 'rxjs';
+
+const clicks$ = fromEvent(document, 'click');
+const keys$ = fromEvent(document, 'keydown');
+
+merge(clicks$, keys$).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Merge signals from modules">
+
+```ts
+import { merge } from 'rxjs';
+
+declare const network$: import('rxjs').Observable<string>;
+declare const ui$: import('rxjs').Observable<string>;
+
+const events$ = merge(network$, ui$);
+```
+
+</Example>
+
+## Pitfalls
+
+- Emission order depends on timing.

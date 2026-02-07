@@ -1,0 +1,45 @@
+---
+title: tap
+category: utilities
+description: Performs side effects without changing values.
+related:
+  - map
+  - finalize
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+`tap` is great for logging and metrics without altering the stream.
+
+## Examples
+
+<Example level="beginner" title="Log values">
+
+```ts
+import { of } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+of(1, 2, 3).pipe(tap(console.log)).subscribe();
+```
+
+</Example>
+
+<Example level="pro" title="Timing metrics">
+
+```ts
+import { from } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data')).pipe(
+  tap(() => console.time('request')),
+  tap(() => console.timeEnd('request'))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- `tap` should not mutate values.

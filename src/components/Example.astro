@@ -1,0 +1,74 @@
+---
+import { defaultLocale, isLocale } from '../lib/i18n';
+
+type Level = 'beginner' | 'pro';
+
+type Props = {
+  level: Level;
+  title: string;
+};
+
+const { level, title } = Astro.props;
+const pathLocale = Astro.url.pathname.split('/').filter(Boolean)[0] ?? '';
+const locale = isLocale(pathLocale) ? pathLocale : defaultLocale;
+const labels = {
+  ru: { beginner: 'Начальный', pro: 'Продакшен' },
+  en: { beginner: 'Beginner', pro: 'Pro' },
+} as const;
+const label = labels[locale][level];
+---
+
+<section class="example">
+  <header class="example__header">
+    <span class={`badge badge--${level}`}>{label}</span>
+    <h3 class="example__title">{title}</h3>
+  </header>
+  <div class="example__content">
+    <slot />
+  </div>
+
+  <style>
+    .example {
+      border: 1px solid rgba(127, 127, 127, 0.25);
+      border-radius: 14px;
+      padding: 14px 14px 6px;
+      margin: 16px 0;
+    }
+
+    .example__header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .example__title {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(127, 127, 127, 0.35);
+      opacity: 0.95;
+    }
+
+    .badge--beginner {
+      background: rgba(90, 200, 120, 0.15);
+    }
+
+    .badge--pro {
+      background: rgba(80, 140, 255, 0.15);
+    }
+
+    .example__content :global(p:first-child) {
+      margin-top: 0;
+    }
+
+    .example__content :global(p:last-child) {
+      margin-bottom: 0;
+    }
+  </style>
+</section>

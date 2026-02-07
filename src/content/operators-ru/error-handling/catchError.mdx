@@ -1,0 +1,46 @@
+---
+title: catchError
+category: error-handling
+description: Перехватывает ошибку и заменяет её другим Observable.
+related:
+  - retry
+  - timeout
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`catchError` нужен для обработки ошибок и возврата запасного потока.
+
+## Примеры
+
+<Example level="beginner" title="Заменить ошибку значением по умолчанию">
+
+```ts
+import { of, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+throwError(() => new Error('fail'))
+  .pipe(catchError(() => of('fallback')))
+  .subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Переключиться на кеш">
+
+```ts
+import { from, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(
+  catchError(() => of({ cached: true }))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Ошибка считается обработанной — поток продолжится из fallback-Observable.

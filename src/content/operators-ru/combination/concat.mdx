@@ -1,0 +1,45 @@
+---
+title: concat
+category: combination
+description: Последовательно подписывается на несколько потоков.
+related:
+  - merge
+  - concatMap
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`concat` нужен, когда потоки должны идти строго последовательно.
+
+## Примеры
+
+<Example level="beginner" title="Последовательное выполнение">
+
+```ts
+import { concat, of } from 'rxjs';
+
+concat(of('a'), of('b')).subscribe(console.log);
+// a
+// b
+```
+
+</Example>
+
+<Example level="pro" title="Шаги инициализации">
+
+```ts
+import { concat, from } from 'rxjs';
+
+const step1$ = from(fetch('/api/step1'));
+const step2$ = from(fetch('/api/step2'));
+
+concat(step1$, step2$).subscribe();
+```
+
+</Example>
+
+## Ловушки
+
+- Следующий источник начнёт работу только после завершения предыдущего.

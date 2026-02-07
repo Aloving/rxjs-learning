@@ -1,0 +1,48 @@
+---
+title: of
+category: creation
+description: Создаёт Observable из перечисленных значений.
+related:
+  - from
+  - defer
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`of` полезен, когда нужно быстро создать поток из набора значений или одного значения.
+
+## Примеры
+
+<Example level="beginner" title="Набор значений в поток">
+
+```ts
+import { of } from 'rxjs';
+
+of(1, 2, 3).subscribe(console.log);
+// 1
+// 2
+// 3
+```
+
+</Example>
+
+<Example level="pro" title="Стартовый сигнал инициализации">
+
+```ts
+import { of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+
+const init$ = of({ userId: 'u1' });
+
+const data$ = init$.pipe(
+  switchMap(({ userId }) => fetch(`/api/users/${userId}`).then((r) => r.json()))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- `of` не разворачивает массивы или промисы — для этого нужен `from`.

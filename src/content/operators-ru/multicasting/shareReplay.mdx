@@ -1,0 +1,44 @@
+---
+title: shareReplay
+category: multicasting
+description: Делится потоком и повторяет последние значения новым подписчикам.
+related:
+  - share
+  - ReplaySubject
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`shareReplay` нужен, когда новым подписчикам нужно последнее значение.
+
+## Примеры
+
+<Example level="beginner" title="Повтор последнего значения">
+
+```ts
+import { interval } from 'rxjs';
+import { shareReplay, take } from 'rxjs/operators';
+
+const shared$ = interval(1000).pipe(shareReplay(1), take(3));
+```
+
+</Example>
+
+<Example level="pro" title="Кешировать сетевой запрос">
+
+```ts
+import { from } from 'rxjs';
+import { shareReplay } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(
+  shareReplay({ bufferSize: 1, refCount: true })
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Без `refCount` источник может оставаться активным даже без подписчиков.

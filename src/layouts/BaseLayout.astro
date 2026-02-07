@@ -1,0 +1,117 @@
+---
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+
+type Props = {
+  lang: 'ru' | 'en';
+  title: string;
+};
+
+const { lang, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header__inner">
+        <a class="brand" href={`/${lang}`}>RxJS Learning</a>
+        <nav class="nav">
+          <a class="nav__link" href={`/${lang}/operators`}>{lang === 'ru' ? 'Операторы' : 'Operators'}</a>
+        </nav>
+        <LanguageSwitcher lang={lang} />
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <span>RxJS Learning</span>
+      </div>
+    </footer>
+
+    <style>
+      :global(:root) {
+        color-scheme: light dark;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+        line-height: 1.5;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .header {
+        position: sticky;
+        top: 0;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+      }
+
+      .header__inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .brand {
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .nav {
+        display: flex;
+        gap: 12px;
+      }
+
+      .nav__link {
+        text-decoration: none;
+        opacity: 0.9;
+      }
+
+      .nav__link:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 24px 16px;
+      }
+
+      .footer {
+        border-top: 1px solid rgba(127, 127, 127, 0.25);
+        margin-top: 48px;
+      }
+
+      .footer__inner {
+        padding-top: 16px;
+        padding-bottom: 16px;
+        opacity: 0.75;
+      }
+
+      :global(.expressive-code) {
+        margin: 16px 0;
+      }
+    </style>
+  </body>
+</html>

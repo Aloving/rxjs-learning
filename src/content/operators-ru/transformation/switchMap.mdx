@@ -1,0 +1,140 @@
+---
+title: switchMap
+category: transformation
+description: Преобразует значение в inner Observable и переключается на последний.
+related:
+  - mergeMap
+  - concatMap
+  - exhaustMap
+  - map
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`switchMap` нужен, когда новые входные значения **должны отменять** предыдущую async-работу.
+
+Типичный пример — поиск по вводу, где каждый новый запрос отменяет предыдущий.
+
+## Диаграмма
+
+<svg viewBox="0 0 620 180" role="img" aria-label="switchMap cancels previous inner stream">
+  <defs>
+    <style>{`
+      .axis { stroke: currentColor; stroke-width: 2; opacity: 0.5; }
+      .dot { fill: currentColor; }
+      .label { font: 12px system-ui, sans-serif; fill: currentColor; opacity: 0.7; }
+      .cancel { stroke: currentColor; stroke-width: 2; opacity: 0.5; }
+    `}</style>
+  </defs>
+  <text x="12" y="24" class="label">source$</text>
+  <line x1="80" y1="32" x2="600" y2="32" class="axis" />
+  <circle cx="160" cy="32" r="6" class="dot" />
+  <circle cx="300" cy="32" r="6" class="dot" />
+  <circle cx="440" cy="32" r="6" class="dot" />
+  <text x="154" y="52" class="label">A</text>
+  <text x="294" y="52" class="label">B</text>
+  <text x="434" y="52" class="label">C</text>
+
+  <text x="12" y="88" class="label">inner$</text>
+  <line x1="80" y1="96" x2="600" y2="96" class="axis" />
+  <circle cx="210" cy="96" r="6" class="dot" />
+  <line x1="235" y1="88" x2="255" y2="108" class="cancel" />
+  <line x1="255" y1="88" x2="235" y2="108" class="cancel" />
+  <circle cx="350" cy="96" r="6" class="dot" />
+  <line x1="375" y1="88" x2="395" y2="108" class="cancel" />
+  <line x1="395" y1="88" x2="375" y2="108" class="cancel" />
+  <circle cx="470" cy="96" r="6" class="dot" />
+  <circle cx="520" cy="96" r="6" class="dot" />
+
+  <text x="12" y="152" class="label">result$</text>
+  <line x1="80" y1="160" x2="600" y2="160" class="axis" />
+  <circle cx="210" cy="160" r="6" class="dot" />
+  <circle cx="350" cy="160" r="6" class="dot" />
+  <circle cx="470" cy="160" r="6" class="dot" />
+  <circle cx="520" cy="160" r="6" class="dot" />
+</svg>
+
+## Примеры
+
+<Example level="beginner" title="Преобразование значения в поток">
+
+```ts
+import { of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+
+of('a', 'b')
+  .pipe(switchMap((ch) => of(ch.toUpperCase())))
+  .subscribe(console.log);
+// A
+// B
+```
+
+</Example>
+
+<Example level="beginner" title="Поиск по вводу: отмена предыдущих запросов">
+
+```ts
+import { fromEvent, from } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, switchMap } from 'rxjs/operators';
+
+const input = document.querySelector<HTMLInputElement>('#search')!;
+
+const query$ = fromEvent(input, 'input').pipe(
+  map(() => input.value.trim()),
+  debounceTime(300),
+  distinctUntilChanged()
+);
+
+const results$ = query$.pipe(
+  switchMap((q) => from(fetch(`/api/search?q=${encodeURIComponent(q)}`).then((r) => r.json())))
+);
+```
+
+</Example>
+
+<Example level="pro" title="UI-слой: защита от гонок и гарантированная актуальность">
+
+Если у тебя есть поток параметров (например, выбранный фильтр), `switchMap` обеспечивает:
+
+- актуальный ответ соответствует последнему значению параметров
+- предыдущие запросы отменяются (в браузере через `AbortController` — если ты это подключишь)
+
+```ts
+import { Observable } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+
+type Params = { q: string };
+
+type Result = unknown;
+
+function fetchJson$(url: string): Observable<Result> {
+  return new Observable((subscriber) => {
+    const controller = new AbortController();
+
+    fetch(url, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => {
+        subscriber.next(data);
+        subscriber.complete();
+      })
+      .catch((err) => subscriber.error(err));
+
+    return () => controller.abort();
+  });
+}
+
+declare const params$: Observable<Params>;
+
+const result$ = params$.pipe(
+  switchMap((p) => fetchJson$(`/api/search?q=${encodeURIComponent(p.q)}`))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- `switchMap` **не подходит**, если тебе нужно дождаться всех запросов (тогда смотри `mergeMap`/`concatMap`).
+- Если источник может эмитить слишком часто — обычно добавляют `debounceTime`/`throttleTime`.

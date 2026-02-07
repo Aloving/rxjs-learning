@@ -1,0 +1,48 @@
+---
+title: fromEvent
+category: creation
+description: Creates an Observable from DOM events or EventEmitter.
+related:
+  - from
+  - debounceTime
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+`fromEvent` turns events into a stream you can handle declaratively.
+
+## Examples
+
+<Example level="beginner" title="Button clicks">
+
+```ts
+import { fromEvent } from 'rxjs';
+
+const button = document.querySelector('button')!;
+
+fromEvent(button, 'click').subscribe(() => console.log('click'));
+```
+
+</Example>
+
+<Example level="pro" title="Typeahead with debounce">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+
+const input = document.querySelector<HTMLInputElement>('#search')!;
+
+const query$ = fromEvent(input, 'input').pipe(
+  map(() => input.value.trim()),
+  debounceTime(300)
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Remember to unsubscribe if you manage subscriptions manually.

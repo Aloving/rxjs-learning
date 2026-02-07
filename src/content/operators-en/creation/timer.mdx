@@ -1,0 +1,43 @@
+---
+title: timer
+category: creation
+description: Emits once after a delay and optionally on an interval.
+related:
+  - interval
+  - take
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `timer` for a one-off delay or a delayed start for periodic work.
+
+## Examples
+
+<Example level="beginner" title="One-off delay">
+
+```ts
+import { timer } from 'rxjs';
+
+timer(1000).subscribe(() => console.log('done'));
+```
+
+</Example>
+
+<Example level="pro" title="Delayed polling start">
+
+```ts
+import { timer, from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+
+const poll$ = timer(2000, 5000).pipe(
+  switchMap(() => from(fetch('/api/health').then((r) => r.json())))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- `timer` with an interval is infinite — add `take` or `takeUntil`.

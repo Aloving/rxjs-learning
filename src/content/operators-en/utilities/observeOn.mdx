@@ -1,0 +1,45 @@
+---
+title: observeOn
+category: utilities
+description: Switches the scheduler used to notify observers.
+related:
+  - subscribeOn
+  - delay
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `observeOn` when you need to control where `next`/`complete` run.
+
+## Examples
+
+<Example level="beginner" title="Shift notifications">
+
+```ts
+import { of, asyncScheduler } from 'rxjs';
+import { observeOn } from 'rxjs/operators';
+
+of(1, 2, 3).pipe(observeOn(asyncScheduler)).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Offload UI thread">
+
+```ts
+import { from, asyncScheduler } from 'rxjs';
+import { observeOn, map } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(
+  observeOn(asyncScheduler),
+  map((data) => data)
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Does not affect source subscription, only notifications.

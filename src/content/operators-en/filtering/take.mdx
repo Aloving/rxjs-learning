@@ -1,0 +1,45 @@
+---
+title: take
+category: filtering
+description: Takes the first N values and then completes.
+related:
+  - first
+  - takeUntil
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `take` to limit the number of emissions.
+
+## Examples
+
+<Example level="beginner" title="Take the first 3 values">
+
+```ts
+import { interval } from 'rxjs';
+import { take } from 'rxjs/operators';
+
+interval(500).pipe(take(3)).subscribe(console.log);
+// 0
+// 1
+// 2
+```
+
+</Example>
+
+<Example level="pro" title="Limit event stream">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { take } from 'rxjs/operators';
+
+const firstThreeClicks$ = fromEvent(document, 'click').pipe(take(3));
+```
+
+</Example>
+
+## Pitfalls
+
+- The stream completes after `take`.

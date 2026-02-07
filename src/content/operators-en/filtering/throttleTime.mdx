@@ -1,0 +1,45 @@
+---
+title: throttleTime
+category: filtering
+description: Limits emission rate based on time windows.
+related:
+  - debounceTime
+  - sampleTime
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `throttleTime` when you want a maximum event rate rather than waiting for a pause.
+
+## Examples
+
+<Example level="beginner" title="Limit scroll frequency">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { throttleTime } from 'rxjs/operators';
+
+const scroll$ = fromEvent(window, 'scroll').pipe(throttleTime(200));
+```
+
+</Example>
+
+<Example level="pro" title="Limit analytics rate">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { throttleTime, map } from 'rxjs/operators';
+
+const clicks$ = fromEvent<MouseEvent>(document, 'click').pipe(
+  throttleTime(1000),
+  map((e) => ({ x: e.clientX, y: e.clientY }))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Emits the first value in the window by default, not the last.

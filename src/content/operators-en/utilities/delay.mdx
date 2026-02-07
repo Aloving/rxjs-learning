@@ -1,0 +1,42 @@
+---
+title: delay
+category: utilities
+description: Shifts emissions by a given time.
+related:
+  - timer
+  - debounceTime
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `delay` to artificially postpone values.
+
+## Examples
+
+<Example level="beginner" title="Delay values">
+
+```ts
+import { of } from 'rxjs';
+import { delay } from 'rxjs/operators';
+
+of('hello').pipe(delay(1000)).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Delay a response">
+
+```ts
+import { from } from 'rxjs';
+import { delay } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data')).pipe(delay(500));
+```
+
+</Example>
+
+## Pitfalls
+
+- In older versions, `delay` does not delay errors by default.

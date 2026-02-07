@@ -1,0 +1,48 @@
+---
+title: zip
+category: combination
+description: Pairs values by index, waiting for matching items.
+related:
+  - combineLatest
+  - forkJoin
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `zip` when you need index-based pairing (1st with 1st, 2nd with 2nd).
+
+## Examples
+
+<Example level="beginner" title="Synchronized pairing">
+
+```ts
+import { zip, of } from 'rxjs';
+
+zip(of('a', 'b'), of(1, 2)).subscribe(console.log);
+// ['a', 1]
+// ['b', 2]
+```
+
+</Example>
+
+<Example level="pro" title="Join IDs and data">
+
+```ts
+import { zip, from } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+const ids$ = from([1, 2]);
+const users$ = from([fetch('/api/u1'), fetch('/api/u2')]).pipe(
+  map((p) => p.then((r) => r.json()))
+);
+
+zip(ids$, users$);
+```
+
+</Example>
+
+## Pitfalls
+
+- Completes when any source completes and can't provide more pairs.

@@ -1,0 +1,49 @@
+---
+title: combineLatest
+category: combination
+description: Комбинирует последние значения из нескольких потоков.
+related:
+  - withLatestFrom
+  - zip
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`combineLatest` нужен, когда важны последние значения всех источников.
+
+## Примеры
+
+<Example level="beginner" title="Сумма последних значений">
+
+```ts
+import { combineLatest, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+combineLatest([of(1, 2), of(10, 20)])
+  .pipe(map(([a, b]) => a + b))
+  .subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Комбинирование UI-состояния">
+
+```ts
+import { combineLatest } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+declare const query$: import('rxjs').Observable<string>;
+declare const page$: import('rxjs').Observable<number>;
+
+const request$ = combineLatest([query$, page$]).pipe(
+  map(([q, page]) => ({ q, page }))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Ничего не эмитит, пока каждый источник не эмитит хотя бы один раз.

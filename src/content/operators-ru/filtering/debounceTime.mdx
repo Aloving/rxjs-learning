@@ -1,0 +1,53 @@
+---
+title: debounceTime
+category: filtering
+description: Пропускает значение после паузы в потоке.
+related:
+  - throttleTime
+  - distinctUntilChanged
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`debounceTime` идеален для ввода пользователя и уменьшения частоты запросов.
+
+## Примеры
+
+<Example level="beginner" title="Сглаживание ввода">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+
+const input = document.querySelector<HTMLInputElement>('input')!;
+
+const query$ = fromEvent(input, 'input').pipe(
+  map(() => input.value),
+  debounceTime(300)
+);
+```
+
+</Example>
+
+<Example level="pro" title="Дебаунс + проверка на изменение">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
+
+const input = document.querySelector<HTMLInputElement>('input')!;
+
+const query$ = fromEvent(input, 'input').pipe(
+  map(() => input.value.trim()),
+  debounceTime(300),
+  distinctUntilChanged()
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Последнее значение приходит только после паузы.

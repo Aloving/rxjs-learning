@@ -1,0 +1,48 @@
+---
+title: race
+category: combination
+description: Subscribes to multiple streams and mirrors the first to emit.
+related:
+  - merge
+  - concat
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `race` when you want the fastest source to win.
+
+## Examples
+
+<Example level="beginner" title="Who is faster">
+
+```ts
+import { race, timer } from 'rxjs';
+import { mapTo } from 'rxjs/operators';
+
+race(
+  timer(300).pipe(mapTo('slow')),
+  timer(100).pipe(mapTo('fast'))
+).subscribe(console.log);
+// fast
+```
+
+</Example>
+
+<Example level="pro" title="Primary + fallback source">
+
+```ts
+import { race, from } from 'rxjs';
+
+const primary$ = from(fetch('/api/primary'));
+const backup$ = from(fetch('/api/backup'));
+
+race(primary$, backup$).subscribe();
+```
+
+</Example>
+
+## Pitfalls
+
+- Other sources are unsubscribed after the winner emits.

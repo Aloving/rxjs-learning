@@ -1,0 +1,42 @@
+---
+title: share
+category: multicasting
+description: Делает поток горячим и разделяемым между подписчиками.
+related:
+  - shareReplay
+  - Subject
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`share` нужен, чтобы несколько подписчиков делили одну подписку на источник.
+
+## Примеры
+
+<Example level="beginner" title="Одна подписка на источник">
+
+```ts
+import { interval } from 'rxjs';
+import { share } from 'rxjs/operators';
+
+const shared$ = interval(1000).pipe(share());
+```
+
+</Example>
+
+<Example level="pro" title="Сетевой запрос для нескольких подписчиков">
+
+```ts
+import { from } from 'rxjs';
+import { share } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(share());
+```
+
+</Example>
+
+## Ловушки
+
+- Новые подписчики не получат прошлые значения.

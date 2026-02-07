@@ -1,0 +1,47 @@
+---
+title: timeout
+category: error-handling
+description: Ошибка, если значение не пришло за заданное время.
+related:
+  - catchError
+  - retry
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`timeout` полезен, когда нужно ограничить время ожидания.
+
+## Примеры
+
+<Example level="beginner" title="Ограничить ожидание">
+
+```ts
+import { timer } from 'rxjs';
+import { timeout } from 'rxjs/operators';
+
+timer(2000).pipe(timeout(1000)).subscribe({
+  error: console.error,
+});
+```
+
+</Example>
+
+<Example level="pro" title="Связка с обработкой ошибки">
+
+```ts
+import { from, of } from 'rxjs';
+import { catchError, timeout } from 'rxjs/operators';
+
+from(fetch('/api/data')).pipe(
+  timeout(1000),
+  catchError(() => of({ fallback: true }))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Таймаут генерирует ошибку, которую нужно обработать.

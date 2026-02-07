@@ -1,0 +1,105 @@
+---
+title: map
+category: transformation
+description: Преобразует значения потока синхронной функцией.
+related:
+  - tap
+  - scan
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`map` — это оператор для преобразования каждого значения `source$` в новое значение.
+
+## Диаграмма
+
+<svg viewBox="0 0 520 140" role="img" aria-label="map transforms values on a timeline">
+  <defs>
+    <style>{`
+      .axis { stroke: currentColor; stroke-width: 2; opacity: 0.5; }
+      .dot { fill: currentColor; }
+      .label { font: 12px system-ui, sans-serif; fill: currentColor; }
+      .title { font: 12px system-ui, sans-serif; fill: currentColor; opacity: 0.7; }
+    `}</style>
+  </defs>
+  <text x="12" y="22" class="title">source$</text>
+  <line x1="80" y1="30" x2="500" y2="30" class="axis" />
+  <circle cx="140" cy="30" r="6" class="dot" />
+  <circle cx="240" cy="30" r="6" class="dot" />
+  <circle cx="340" cy="30" r="6" class="dot" />
+  <text x="134" y="50" class="label">1</text>
+  <text x="234" y="50" class="label">2</text>
+  <text x="334" y="50" class="label">3</text>
+
+  <text x="12" y="92" class="title">result$</text>
+  <line x1="80" y1="100" x2="500" y2="100" class="axis" />
+  <circle cx="140" cy="100" r="6" class="dot" />
+  <circle cx="240" cy="100" r="6" class="dot" />
+  <circle cx="340" cy="100" r="6" class="dot" />
+  <text x="130" y="120" class="label">10</text>
+  <text x="230" y="120" class="label">20</text>
+  <text x="330" y="120" class="label">30</text>
+</svg>
+
+## Примеры
+
+<Example level="beginner" title="Преобразование значений">
+
+```ts
+import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+of(1, 2, 3)
+  .pipe(map((x) => x * 10))
+  .subscribe(console.log);
+// 10
+// 20
+// 30
+```
+
+</Example>
+
+<Example level="beginner" title="Достаём поле из объекта">
+
+```ts
+import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+type User = { id: string; name: string };
+
+of<User>({ id: 'u1', name: 'Alex' })
+  .pipe(map((u) => u.name))
+  .subscribe(console.log);
+// Alex
+```
+
+</Example>
+
+<Example level="pro" title="Нормализация данных на границе слоя (DTO -> ViewModel)">
+
+Идея: `map` удобно держать на границе слоёв, чтобы дальше по приложению распространялись уже нормализованные данные.
+
+```ts
+import { from } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+type UserDto = { id: number; first_name: string; last_name: string };
+type UserVm = { id: string; fullName: string };
+
+const dto$ = from<Promise<UserDto>>(fetch('/api/user').then((r) => r.json()));
+
+const user$ = dto$.pipe(
+  map((dto): UserVm => ({
+    id: String(dto.id),
+    fullName: `${dto.first_name} ${dto.last_name}`,
+  }))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Если внутри `map` ты делаешь async-работу и возвращаешь `Promise`, то получится поток промисов. Для async логики обычно нужен `switchMap`/`mergeMap`/`concatMap`.

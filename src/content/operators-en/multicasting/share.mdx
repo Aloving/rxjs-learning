@@ -1,0 +1,42 @@
+---
+title: share
+category: multicasting
+description: Makes a stream hot and shared between subscribers.
+related:
+  - shareReplay
+  - Subject
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `share` so multiple subscribers share a single source subscription.
+
+## Examples
+
+<Example level="beginner" title="Single subscription to source">
+
+```ts
+import { interval } from 'rxjs';
+import { share } from 'rxjs/operators';
+
+const shared$ = interval(1000).pipe(share());
+```
+
+</Example>
+
+<Example level="pro" title="Network request shared">
+
+```ts
+import { from } from 'rxjs';
+import { share } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(share());
+```
+
+</Example>
+
+## Pitfalls
+
+- New subscribers do not receive past values.

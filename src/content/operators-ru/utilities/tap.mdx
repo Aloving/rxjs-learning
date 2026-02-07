@@ -1,0 +1,45 @@
+---
+title: tap
+category: utilities
+description: Выполняет побочные эффекты без изменения значений.
+related:
+  - map
+  - finalize
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`tap` полезен для логирования и метрик без изменения потока.
+
+## Примеры
+
+<Example level="beginner" title="Логирование значений">
+
+```ts
+import { of } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+of(1, 2, 3).pipe(tap(console.log)).subscribe();
+```
+
+</Example>
+
+<Example level="pro" title="Метрики времени">
+
+```ts
+import { from } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data')).pipe(
+  tap(() => console.time('request')),
+  tap(() => console.timeEnd('request'))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- `tap` не должен менять значения.

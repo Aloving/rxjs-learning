@@ -1,0 +1,46 @@
+---
+title: from
+category: creation
+description: Creates an Observable from an array, promise, or iterable.
+related:
+  - of
+  - defer
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `from` when your source is already an array, a promise, or an iterable.
+
+## Examples
+
+<Example level="beginner" title="Array into a stream">
+
+```ts
+import { from } from 'rxjs';
+
+from([1, 2, 3]).subscribe(console.log);
+// 1
+// 2
+// 3
+```
+
+</Example>
+
+<Example level="pro" title="Promise to stream">
+
+```ts
+import { from } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+const user$ = from(fetch('/api/user').then((r) => r.json())).pipe(
+  map((user) => user.name)
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- `from` subscribes to a promise immediately — use `defer` for lazy execution.

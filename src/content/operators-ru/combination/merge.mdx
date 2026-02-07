@@ -1,0 +1,46 @@
+---
+title: merge
+category: combination
+description: Объединяет несколько потоков в один, не меняя значения.
+related:
+  - concat
+  - race
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`merge` подходит, когда нужно слушать несколько источников одновременно.
+
+## Примеры
+
+<Example level="beginner" title="Объединить клики и клавиши">
+
+```ts
+import { merge, fromEvent } from 'rxjs';
+
+const clicks$ = fromEvent(document, 'click');
+const keys$ = fromEvent(document, 'keydown');
+
+merge(clicks$, keys$).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Слияние сигналов из разных модулей">
+
+```ts
+import { merge } from 'rxjs';
+
+declare const network$: import('rxjs').Observable<string>;
+declare const ui$: import('rxjs').Observable<string>;
+
+const events$ = merge(network$, ui$);
+```
+
+</Example>
+
+## Ловушки
+
+- Порядок значений зависит от времени эмиссий.

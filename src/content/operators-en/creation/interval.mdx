@@ -1,0 +1,72 @@
+---
+title: interval
+category: creation
+description: Emits numbers on a fixed time interval.
+related:
+  - timer
+  - take
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+`interval` is great for periodic events: polling, timers, UI ticks.
+
+## Diagram
+
+<svg viewBox="0 0 520 110" role="img" aria-label="Interval emits 0, 1, 2 on a timeline">
+  <defs>
+    <style>{`
+      .axis { stroke: currentColor; stroke-width: 2; opacity: 0.6; }
+      .tick { stroke: currentColor; stroke-width: 2; opacity: 0.5; }
+      .dot { fill: currentColor; }
+      .label { font: 12px system-ui, sans-serif; fill: currentColor; }
+      .title { font: 12px system-ui, sans-serif; fill: currentColor; opacity: 0.7; }
+    `}</style>
+  </defs>
+  <text x="12" y="22" class="title">interval(1000)</text>
+  <line x1="20" y1="70" x2="500" y2="70" class="axis" />
+  <line x1="120" y1="62" x2="120" y2="78" class="tick" />
+  <line x1="240" y1="62" x2="240" y2="78" class="tick" />
+  <line x1="360" y1="62" x2="360" y2="78" class="tick" />
+  <circle cx="120" cy="70" r="6" class="dot" />
+  <circle cx="240" cy="70" r="6" class="dot" />
+  <circle cx="360" cy="70" r="6" class="dot" />
+  <text x="114" y="95" class="label">0</text>
+  <text x="234" y="95" class="label">1</text>
+  <text x="354" y="95" class="label">2</text>
+</svg>
+
+## Examples
+
+<Example level="beginner" title="Counter">
+
+```ts
+import { interval } from 'rxjs';
+import { take } from 'rxjs/operators';
+
+interval(1000).pipe(take(3)).subscribe(console.log);
+// 0
+// 1
+// 2
+```
+
+</Example>
+
+<Example level="pro" title="Periodic polling">
+
+```ts
+import { interval, from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+
+const poll$ = interval(5000).pipe(
+  switchMap(() => from(fetch('/api/health').then((r) => r.json())))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- The stream is infinite — use `take` or `takeUntil`.

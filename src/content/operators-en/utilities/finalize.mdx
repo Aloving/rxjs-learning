@@ -1,0 +1,44 @@
+---
+title: finalize
+category: utilities
+description: Runs a callback on completion or error.
+related:
+  - tap
+  - catchError
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `finalize` for cleanup logic at the end of a stream.
+
+## Examples
+
+<Example level="beginner" title="Final log">
+
+```ts
+import { of } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+
+of(1).pipe(finalize(() => console.log('done'))).subscribe();
+```
+
+</Example>
+
+<Example level="pro" title="Hide a loader">
+
+```ts
+import { from } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data')).pipe(
+  finalize(() => console.log('hide loader'))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Runs on both error and completion.

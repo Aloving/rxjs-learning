@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { isLocale, locales, type Locale } from '../../lib/i18n';
+
+export async function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+if (!lang || !isLocale(lang)) {
+  return new Response(null, { status: 404 });
+}
+
+const locale = lang as Locale;
+const title = locale === 'ru' ? 'RxJS — Документация' : 'RxJS — Documentation';
+---
+
+<BaseLayout lang={locale} title={title}>
+  <h1>{locale === 'ru' ? 'RxJS: заметки и примеры' : 'RxJS: notes & examples'}</h1>
+  <p>
+    {locale === 'ru'
+      ? 'Цель — собрать понятную документацию по операторам с примерами для новичков и для продакшена.'
+      : 'Goal: build clear operator docs with beginner and production-grade examples.'}
+  </p>
+
+  <p>
+    <a href={`/${locale}/operators`}>
+      {locale === 'ru' ? 'Перейти к операторам' : 'Go to operators'}
+    </a>
+  </p>
+</BaseLayout>

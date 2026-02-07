@@ -1,0 +1,44 @@
+---
+title: subscribeOn
+category: utilities
+description: Switches the scheduler used for source subscription.
+related:
+  - observeOn
+  - defer
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `subscribeOn` when you need to control where the source is subscribed.
+
+## Examples
+
+<Example level="beginner" title="Move subscription">
+
+```ts
+import { of, asyncScheduler } from 'rxjs';
+import { subscribeOn } from 'rxjs/operators';
+
+of(1, 2, 3).pipe(subscribeOn(asyncScheduler)).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Control work queue">
+
+```ts
+import { from, asyncScheduler } from 'rxjs';
+import { subscribeOn } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(
+  subscribeOn(asyncScheduler)
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Unlike `observeOn`, it affects the source subscription itself.

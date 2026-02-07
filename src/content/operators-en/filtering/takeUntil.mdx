@@ -1,0 +1,45 @@
+---
+title: takeUntil
+category: filtering
+description: Completes the stream when another Observable emits.
+related:
+  - take
+  - first
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `takeUntil` to manage subscription lifecycles.
+
+## Examples
+
+<Example level="beginner" title="Stop a timer on an event">
+
+```ts
+import { fromEvent, interval } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+
+const stop$ = fromEvent(document, 'click');
+
+interval(1000).pipe(takeUntil(stop$)).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Unsubscribe on component teardown">
+
+```ts
+import { Subject, interval } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+
+const destroy$ = new Subject<void>();
+const ticker$ = interval(1000).pipe(takeUntil(destroy$));
+```
+
+</Example>
+
+## Pitfalls
+
+- `takeUntil` completes immediately after the first notifier emission.

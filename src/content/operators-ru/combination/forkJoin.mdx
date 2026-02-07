@@ -1,0 +1,44 @@
+---
+title: forkJoin
+category: combination
+description: Ждёт завершения всех потоков и эмитит их последние значения.
+related:
+  - combineLatest
+  - zip
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`forkJoin` нужен для "выполнить всё и собрать результат в конце".
+
+## Примеры
+
+<Example level="beginner" title="Собрать результаты промисов">
+
+```ts
+import { forkJoin } from 'rxjs';
+
+forkJoin({
+  user: fetch('/api/user').then((r) => r.json()),
+  stats: fetch('/api/stats').then((r) => r.json()),
+}).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Дождаться всех источников">
+
+```ts
+import { forkJoin, of } from 'rxjs';
+
+forkJoin([of(1), of(2), of(3)]).subscribe(console.log);
+// [1, 2, 3]
+```
+
+</Example>
+
+## Ловушки
+
+- Если один источник не завершится, `forkJoin` ничего не эмитит.

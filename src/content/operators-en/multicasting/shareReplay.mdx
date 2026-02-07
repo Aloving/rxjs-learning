@@ -1,0 +1,44 @@
+---
+title: shareReplay
+category: multicasting
+description: Shares a stream and replays the latest values to new subscribers.
+related:
+  - share
+  - ReplaySubject
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `shareReplay` when new subscribers should receive the latest value.
+
+## Examples
+
+<Example level="beginner" title="Replay the latest value">
+
+```ts
+import { interval } from 'rxjs';
+import { shareReplay, take } from 'rxjs/operators';
+
+const shared$ = interval(1000).pipe(shareReplay(1), take(3));
+```
+
+</Example>
+
+<Example level="pro" title="Cache a network request">
+
+```ts
+import { from } from 'rxjs';
+import { shareReplay } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(
+  shareReplay({ bufferSize: 1, refCount: true })
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Without `refCount`, the source may stay active with no subscribers.

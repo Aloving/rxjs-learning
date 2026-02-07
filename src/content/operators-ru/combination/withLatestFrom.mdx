@@ -1,0 +1,49 @@
+---
+title: withLatestFrom
+category: combination
+description: Дополняет значения источника последними значениями других потоков.
+related:
+  - combineLatest
+  - map
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`withLatestFrom` хорош, когда есть основной поток, а остальные нужны как контекст.
+
+## Примеры
+
+<Example level="beginner" title="Кнопка + текущее состояние">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { withLatestFrom } from 'rxjs/operators';
+
+declare const state$: import('rxjs').Observable<number>;
+
+fromEvent(document, 'click').pipe(withLatestFrom(state$));
+```
+
+</Example>
+
+<Example level="pro" title="Событие + текущий фильтр">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { map, withLatestFrom } from 'rxjs/operators';
+
+declare const filter$: import('rxjs').Observable<string>;
+
+const submit$ = fromEvent(document, 'submit').pipe(
+  withLatestFrom(filter$),
+  map(([, filter]) => ({ filter }))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- `withLatestFrom` не эмитит, пока каждый "дополнительный" поток не выдаст значение.

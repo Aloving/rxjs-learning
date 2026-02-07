@@ -1,0 +1,46 @@
+---
+title: from
+category: creation
+description: Создаёт Observable из массива, промиса или итератора.
+related:
+  - of
+  - defer
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`from` нужен, когда исходные данные уже в массиве, промисе или итерируемой структуре.
+
+## Примеры
+
+<Example level="beginner" title="Массив в поток значений">
+
+```ts
+import { from } from 'rxjs';
+
+from([1, 2, 3]).subscribe(console.log);
+// 1
+// 2
+// 3
+```
+
+</Example>
+
+<Example level="pro" title="Промис в поток результата">
+
+```ts
+import { from } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+const user$ = from(fetch('/api/user').then((r) => r.json())).pipe(
+  map((user) => user.name)
+);
+```
+
+</Example>
+
+## Ловушки
+
+- `from` подписывается на промис сразу — если нужна ленивая подписка, используй `defer`.

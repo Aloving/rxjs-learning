@@ -1,0 +1,47 @@
+---
+title: filter
+category: filtering
+description: Пропускает только значения, удовлетворяющие условию.
+related:
+  - take
+  - first
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`filter` нужен, когда часть значений должна быть отброшена по условию.
+
+## Примеры
+
+<Example level="beginner" title="Оставить только чётные числа">
+
+```ts
+import { of } from 'rxjs';
+import { filter } from 'rxjs/operators';
+
+of(1, 2, 3, 4).pipe(filter((x) => x % 2 === 0)).subscribe(console.log);
+// 2
+// 4
+```
+
+</Example>
+
+<Example level="pro" title="Фильтрация событий по типу">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
+
+const clicks$ = fromEvent<MouseEvent>(document, 'click').pipe(
+  filter((event) => event.shiftKey),
+  map((event) => ({ x: event.clientX, y: event.clientY }))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- Убедись, что предикат не бросает ошибок.

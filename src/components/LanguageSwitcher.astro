@@ -1,0 +1,29 @@
+---
+import { otherLocale, replaceLocaleInPath, type Locale } from '../lib/i18n';
+
+type Props = {
+  lang: Locale;
+};
+
+const { lang } = Astro.props;
+const next = otherLocale(lang);
+const nextPath = replaceLocaleInPath(Astro.url.pathname, next);
+---
+
+<a class="switch" href={nextPath} aria-label={next === 'ru' ? 'Переключить на русский' : 'Switch to English'}>
+  {next.toUpperCase()}
+  <style>
+    .switch {
+      font-size: 14px;
+      padding: 6px 10px;
+      border: 1px solid rgba(127, 127, 127, 0.35);
+      border-radius: 10px;
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .switch:hover {
+      opacity: 1;
+    }
+  </style>
+</a>

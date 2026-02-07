@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { isLocale, locales, type Locale } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+if (!lang || !isLocale(lang)) {
+  return new Response(null, { status: 404 });
+}
+
+const locale = lang as Locale;
+const collection = locale === 'ru' ? 'operators-ru' : 'operators-en';
+const operators = await getCollection(collection);
+
+const title = locale === 'ru' ? 'Операторы RxJS' : 'RxJS Operators';
+const categoryLabels = locale === 'ru'
+  ? {
+      creation: 'Создание',
+      transformation: 'Преобразование',
+      filtering: 'Фильтрация',
+      combination: 'Комбинирование',
+      'error-handling': 'Обработка ошибок',
+      multicasting: 'Мультикастинг',
+      utilities: 'Утилиты',
+    }
+  : {
+      creation: 'Creation',
+      transformation: 'Transformation',
+      filtering: 'Filtering',
+      combination: 'Combination',
+      'error-handling': 'Error handling',
+      multicasting: 'Multicasting',
+      utilities: 'Utilities',
+    };
+
+const popularityRank: Record<string, number> = {
+  of: 1,
+  from: 2,
+  interval: 3,
+  timer: 4,
+  fromEvent: 5,
+  defer: 6,
+  map: 1,
+  tap: 2,
+  switchMap: 3,
+  mergeMap: 4,
+  concatMap: 5,
+  exhaustMap: 6,
+  scan: 7,
+  filter: 1,
+  take: 2,
+  takeUntil: 3,
+  debounceTime: 4,
+  distinctUntilChanged: 5,
+  throttleTime: 6,
+  first: 7,
+  combineLatest: 1,
+  withLatestFrom: 2,
+  merge: 3,
+  concat: 4,
+  forkJoin: 5,
+  zip: 6,
+  race: 7,
+  catchError: 1,
+  retry: 2,
+  timeout: 3,
+  share: 1,
+  shareReplay: 2,
+  Subject: 3,
+  BehaviorSubject: 4,
+  ReplaySubject: 5,
+  delay: 1,
+  finalize: 2,
+  observeOn: 3,
+  subscribeOn: 4,
+};
+
+const getRank = (title: string) => popularityRank[title] ?? 999;
+
+const grouped = operators
+  .slice()
+  .sort((a, b) => {
+    const byRank = getRank(a.data.title) - getRank(b.data.title);
+    return byRank !== 0 ? byRank : a.data.title.localeCompare(b.data.title);
+  })
+  .reduce<Record<string, typeof operators>>((acc, op) => {
+    const key = op.data.category ?? 'other';
+    acc[key] ??= [];
+    acc[key]!.push(op);
+    return acc;
+  }, {});
+
+const orderedCategories = [
+  'creation',
+  'transformation',
+  'filtering',
+  'combination',
+  'error-handling',
+  'multicasting',
+  'utilities',
+  'other',
+];
+---
+
+<BaseLayout lang={locale} title={title}>
+  <h1>{title}</h1>
+  {orderedCategories
+    .filter((category) => grouped[category]?.length)
+    .map((category) => (
+      <section class="section">
+        <h2>{categoryLabels[category as keyof typeof categoryLabels] ?? category}</h2>
+        <ul class="list">
+          {grouped[category]!.map((op) => (
+            <li>
+              <a href={`/${locale}/operators/${op.slug}`}>{op.data.title}</a>
+              {op.data.description ? <span class="desc">{op.data.description}</span> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+  <style>
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .list {
+      padding-left: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    li {
+      display: grid;
+      gap: 4px;
+    }
+
+    .desc {
+      opacity: 0.8;
+      font-size: 14px;
+    }
+  </style>
+</BaseLayout>

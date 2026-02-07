@@ -1,0 +1,43 @@
+---
+title: timer
+category: creation
+description: Эмитит значение через задержку и опционально по интервалу.
+related:
+  - interval
+  - take
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`timer` нужен для одноразовой задержки или для старта периодического потока с задержкой.
+
+## Примеры
+
+<Example level="beginner" title="Одноразовая задержка">
+
+```ts
+import { timer } from 'rxjs';
+
+timer(1000).subscribe(() => console.log('done'));
+```
+
+</Example>
+
+<Example level="pro" title="Отложенный старт опроса">
+
+```ts
+import { timer, from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+
+const poll$ = timer(2000, 5000).pipe(
+  switchMap(() => from(fetch('/api/health').then((r) => r.json())))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- `timer` с интервалом бесконечен — добавь `take` или `takeUntil`.

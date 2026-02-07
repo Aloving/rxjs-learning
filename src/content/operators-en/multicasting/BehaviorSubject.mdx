@@ -1,0 +1,44 @@
+---
+title: BehaviorSubject
+category: multicasting
+description: A Subject that stores and emits the latest value.
+related:
+  - Subject
+  - ReplaySubject
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `BehaviorSubject` when the stream has a current value.
+
+## Examples
+
+<Example level="beginner" title="Current value">
+
+```ts
+import { BehaviorSubject } from 'rxjs';
+
+const count$ = new BehaviorSubject(0);
+
+count$.subscribe(console.log);
+count$.next(1);
+```
+
+</Example>
+
+<Example level="pro" title="State store">
+
+```ts
+import { BehaviorSubject } from 'rxjs';
+
+type State = { userId: string | null };
+const state$ = new BehaviorSubject<State>({ userId: null });
+```
+
+</Example>
+
+## Pitfalls
+
+- Requires an initial value.

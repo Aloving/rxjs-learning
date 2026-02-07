@@ -1,0 +1,42 @@
+---
+title: retry
+category: error-handling
+description: Повторяет подписку при ошибке.
+related:
+  - catchError
+  - timeout
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`retry` нужен для повторных попыток при нестабильных запросах.
+
+## Примеры
+
+<Example level="beginner" title="Повторить 2 раза">
+
+```ts
+import { from } from 'rxjs';
+import { retry } from 'rxjs/operators';
+
+from(fetch('/api/data')).pipe(retry(2)).subscribe();
+```
+
+</Example>
+
+<Example level="pro" title="Совместно с задержкой">
+
+```ts
+import { from } from 'rxjs';
+import { retry, delay } from 'rxjs/operators';
+
+from(fetch('/api/data')).pipe(retry({ count: 3, delay: 500 })).subscribe();
+```
+
+</Example>
+
+## Ловушки
+
+- Бесконечный `retry()` может создать бесконечные запросы.

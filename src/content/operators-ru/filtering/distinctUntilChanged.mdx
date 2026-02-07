@@ -1,0 +1,49 @@
+---
+title: distinctUntilChanged
+category: filtering
+description: Пропускает значение, только если оно отличается от предыдущего.
+related:
+  - filter
+  - debounceTime
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`distinctUntilChanged` полезен, когда важно игнорировать повторяющиеся значения.
+
+## Примеры
+
+<Example level="beginner" title="Убрать повторы">
+
+```ts
+import { of } from 'rxjs';
+import { distinctUntilChanged } from 'rxjs/operators';
+
+of(1, 1, 2, 2, 3).pipe(distinctUntilChanged()).subscribe(console.log);
+// 1
+// 2
+// 3
+```
+
+</Example>
+
+<Example level="pro" title="Сравнение по ключу">
+
+```ts
+import { of } from 'rxjs';
+import { distinctUntilChanged } from 'rxjs/operators';
+
+type User = { id: string; name: string };
+
+of<User>({ id: '1', name: 'A' }, { id: '1', name: 'A' }, { id: '2', name: 'B' })
+  .pipe(distinctUntilChanged((a, b) => a.id === b.id))
+  .subscribe(console.log);
+```
+
+</Example>
+
+## Ловушки
+
+- По умолчанию сравнивает по `===` — для объектов нужен кастомный компаратор.

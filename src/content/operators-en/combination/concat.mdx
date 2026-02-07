@@ -1,0 +1,45 @@
+---
+title: concat
+category: combination
+description: Subscribes to multiple streams sequentially.
+related:
+  - merge
+  - concatMap
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `concat` when streams must run strictly in sequence.
+
+## Examples
+
+<Example level="beginner" title="Sequential execution">
+
+```ts
+import { concat, of } from 'rxjs';
+
+concat(of('a'), of('b')).subscribe(console.log);
+// a
+// b
+```
+
+</Example>
+
+<Example level="pro" title="Initialization steps">
+
+```ts
+import { concat, from } from 'rxjs';
+
+const step1$ = from(fetch('/api/step1'));
+const step2$ = from(fetch('/api/step2'));
+
+concat(step1$, step2$).subscribe();
+```
+
+</Example>
+
+## Pitfalls
+
+- The next source starts only after the previous completes.

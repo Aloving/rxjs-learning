@@ -1,0 +1,43 @@
+---
+title: defer
+category: creation
+description: Создаёт Observable лениво при подписке.
+related:
+  - from
+  - of
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`defer` нужен, когда источник должен создаваться заново для каждой подписки.
+
+## Примеры
+
+<Example level="beginner" title="Ленивая генерация значения">
+
+```ts
+import { defer, of } from 'rxjs';
+
+const now$ = defer(() => of(Date.now()));
+
+now$.subscribe(console.log);
+setTimeout(() => now$.subscribe(console.log), 1000);
+```
+
+</Example>
+
+<Example level="pro" title="Ленивая работа с промисом">
+
+```ts
+import { defer } from 'rxjs';
+
+const user$ = defer(() => fetch('/api/user').then((r) => r.json()));
+```
+
+</Example>
+
+## Ловушки
+
+- `defer` лишь откладывает создание источника — ошибки внутри всё равно придут в поток.

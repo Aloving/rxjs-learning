@@ -1,0 +1,45 @@
+---
+title: throttleTime
+category: filtering
+description: Ограничивает частоту эмиссий по времени.
+related:
+  - debounceTime
+  - sampleTime
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`throttleTime` нужен, когда важна максимальная частота событий, а не паузы.
+
+## Примеры
+
+<Example level="beginner" title="Ограничить частоту скролла">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { throttleTime } from 'rxjs/operators';
+
+const scroll$ = fromEvent(window, 'scroll').pipe(throttleTime(200));
+```
+
+</Example>
+
+<Example level="pro" title="Контроль частоты аналитики">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { throttleTime, map } from 'rxjs/operators';
+
+const clicks$ = fromEvent<MouseEvent>(document, 'click').pipe(
+  throttleTime(1000),
+  map((e) => ({ x: e.clientX, y: e.clientY }))
+);
+```
+
+</Example>
+
+## Ловушки
+
+- По умолчанию выдаёт первое значение окна, а не последнее.

@@ -1,0 +1,44 @@
+---
+title: subscribeOn
+category: utilities
+description: Переключает планировщик для подписки на источник.
+related:
+  - observeOn
+  - defer
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`subscribeOn` нужен, когда важно, где выполняется подписка на источник.
+
+## Примеры
+
+<Example level="beginner" title="Перенести подписку">
+
+```ts
+import { of, asyncScheduler } from 'rxjs';
+import { subscribeOn } from 'rxjs/operators';
+
+of(1, 2, 3).pipe(subscribeOn(asyncScheduler)).subscribe(console.log);
+```
+
+</Example>
+
+<Example level="pro" title="Контроль очереди работы">
+
+```ts
+import { from, asyncScheduler } from 'rxjs';
+import { subscribeOn } from 'rxjs/operators';
+
+const data$ = from(fetch('/api/data').then((r) => r.json())).pipe(
+  subscribeOn(asyncScheduler)
+);
+```
+
+</Example>
+
+## Ловушки
+
+- В отличие от `observeOn`, влияет именно на подписку на источник.

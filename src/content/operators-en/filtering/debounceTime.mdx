@@ -1,0 +1,53 @@
+---
+title: debounceTime
+category: filtering
+description: Emits a value only after a pause in the stream.
+related:
+  - throttleTime
+  - distinctUntilChanged
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+`debounceTime` is perfect for user input and reducing request frequency.
+
+## Examples
+
+<Example level="beginner" title="Smooth input">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+
+const input = document.querySelector<HTMLInputElement>('input')!;
+
+const query$ = fromEvent(input, 'input').pipe(
+  map(() => input.value),
+  debounceTime(300)
+);
+```
+
+</Example>
+
+<Example level="pro" title="Debounce with change detection">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
+
+const input = document.querySelector<HTMLInputElement>('input')!;
+
+const query$ = fromEvent(input, 'input').pipe(
+  map(() => input.value.trim()),
+  debounceTime(300),
+  distinctUntilChanged()
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- The last value is emitted only after the pause.

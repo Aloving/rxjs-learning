@@ -1,0 +1,48 @@
+---
+title: ReplaySubject
+category: multicasting
+description: A Subject that replays the last N values to new subscribers.
+related:
+  - Subject
+  - shareReplay
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `ReplaySubject` when new subscribers need recent history.
+
+## Examples
+
+<Example level="beginner" title="Replay last values">
+
+```ts
+import { ReplaySubject } from 'rxjs';
+
+const subject = new ReplaySubject<number>(2);
+
+subject.next(1);
+subject.next(2);
+subject.next(3);
+
+subject.subscribe(console.log);
+// 2
+// 3
+```
+
+</Example>
+
+<Example level="pro" title="Event buffer">
+
+```ts
+import { ReplaySubject } from 'rxjs';
+
+const events$ = new ReplaySubject<string>(5);
+```
+
+</Example>
+
+## Pitfalls
+
+- A large buffer can increase memory usage.

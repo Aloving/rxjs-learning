@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { isLocale, type Locale } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const ru = await getCollection('operators-ru');
+  const en = await getCollection('operators-en');
+
+  return [
+    ...ru.map((entry) => ({ params: { lang: 'ru', slug: entry.slug }, props: { entry } })),
+    ...en.map((entry) => ({ params: { lang: 'en', slug: entry.slug }, props: { entry } })),
+  ];
+}
+
+const { lang } = Astro.params;
+if (!lang || !isLocale(lang)) {
+  return new Response(null, { status: 404 });
+}
+
+const locale = lang as Locale;
+const { entry } = Astro.props;
+
+const { Content } = await render(entry);
+---
+
+<BaseLayout lang={locale} title={entry.data.title}>
+  <article>
+    <nav class="breadcrumbs" aria-label={locale === 'ru' ? 'Хлебные крошки' : 'Breadcrumb'}>
+      <a href={`/${locale}`}>RxJS Learning</a>
+      <span class="sep">›</span>
+      <a href={`/${locale}/operators`}>{locale === 'ru' ? 'Операторы' : 'Operators'}</a>
+      <span class="sep">›</span>
+      <span aria-current="page">{entry.data.title}</span>
+    </nav>
+    <h1>{entry.data.title}</h1>
+    {entry.data.description ? <p class="lead">{entry.data.description}</p> : null}
+    <Content />
+  </article>
+
+  <style>
+    article {
+      max-width: 900px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 12px;
+    }
+
+    .breadcrumbs a {
+      text-decoration: none;
+    }
+
+    .breadcrumbs a:hover {
+      text-decoration: underline;
+    }
+
+    .sep {
+      opacity: 0.6;
+    }
+
+    .lead {
+      opacity: 0.85;
+    }
+
+    :global(h2) {
+      margin-top: 26px;
+    }
+
+    :global(h3) {
+      margin-top: 18px;
+    }
+  </style>
+</BaseLayout>

@@ -1,0 +1,49 @@
+---
+title: withLatestFrom
+category: combination
+description: Combines source values with the latest values from other streams.
+related:
+  - combineLatest
+  - map
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+`withLatestFrom` is great when you have a primary stream and others provide context.
+
+## Examples
+
+<Example level="beginner" title="Button + current state">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { withLatestFrom } from 'rxjs/operators';
+
+declare const state$: import('rxjs').Observable<number>;
+
+fromEvent(document, 'click').pipe(withLatestFrom(state$));
+```
+
+</Example>
+
+<Example level="pro" title="Event + current filter">
+
+```ts
+import { fromEvent } from 'rxjs';
+import { map, withLatestFrom } from 'rxjs/operators';
+
+declare const filter$: import('rxjs').Observable<string>;
+
+const submit$ = fromEvent(document, 'submit').pipe(
+  withLatestFrom(filter$),
+  map(([, filter]) => ({ filter }))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- Does not emit until each "other" stream has emitted once.

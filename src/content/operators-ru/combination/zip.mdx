@@ -1,0 +1,48 @@
+---
+title: zip
+category: combination
+description: Комбинирует значения по индексам, ожидая пары.
+related:
+  - combineLatest
+  - forkJoin
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`zip` нужен, когда важна синхронизация по индексам (1-е с 1-м, 2-е со 2-м).
+
+## Примеры
+
+<Example level="beginner" title="Синхронное объединение">
+
+```ts
+import { zip, of } from 'rxjs';
+
+zip(of('a', 'b'), of(1, 2)).subscribe(console.log);
+// ['a', 1]
+// ['b', 2]
+```
+
+</Example>
+
+<Example level="pro" title="Соединить IDs и данные">
+
+```ts
+import { zip, from } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+const ids$ = from([1, 2]);
+const users$ = from([fetch('/api/u1'), fetch('/api/u2')]).pipe(
+  map((p) => p.then((r) => r.json()))
+);
+
+zip(ids$, users$);
+```
+
+</Example>
+
+## Ловушки
+
+- Поток завершится, когда один из источников завершится и больше не может дать пару.

@@ -1,0 +1,48 @@
+---
+title: race
+category: combination
+description: Подписывается на несколько потоков и выбирает тот, кто эмитит первым.
+related:
+  - merge
+  - concat
+---
+
+import Example from '../../../components/Example.astro';
+
+## Когда использовать
+
+`race` нужен, когда важно взять самый быстрый источник.
+
+## Примеры
+
+<Example level="beginner" title="Кто быстрее">
+
+```ts
+import { race, timer } from 'rxjs';
+import { mapTo } from 'rxjs/operators';
+
+race(
+  timer(300).pipe(mapTo('slow')),
+  timer(100).pipe(mapTo('fast'))
+).subscribe(console.log);
+// fast
+```
+
+</Example>
+
+<Example level="pro" title="Резервные источники">
+
+```ts
+import { race, from } from 'rxjs';
+
+const primary$ = from(fetch('/api/primary'));
+const backup$ = from(fetch('/api/backup'));
+
+race(primary$, backup$).subscribe();
+```
+
+</Example>
+
+## Ловушки
+
+- Остальные источники отписываются после победителя.

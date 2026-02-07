@@ -1,0 +1,42 @@
+---
+title: retry
+category: error-handling
+description: Resubscribes on error.
+related:
+  - catchError
+  - timeout
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+Use `retry` when transient failures should be retried.
+
+## Examples
+
+<Example level="beginner" title="Retry 2 times">
+
+```ts
+import { from } from 'rxjs';
+import { retry } from 'rxjs/operators';
+
+from(fetch('/api/data')).pipe(retry(2)).subscribe();
+```
+
+</Example>
+
+<Example level="pro" title="Retry with delay">
+
+```ts
+import { from } from 'rxjs';
+import { retry } from 'rxjs/operators';
+
+from(fetch('/api/data')).pipe(retry({ count: 3, delay: 500 })).subscribe();
+```
+
+</Example>
+
+## Pitfalls
+
+- Infinite `retry()` can create endless requests.

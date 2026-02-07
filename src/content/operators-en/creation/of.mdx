@@ -1,0 +1,48 @@
+---
+title: of
+category: creation
+description: Creates an Observable from listed values.
+related:
+  - from
+  - defer
+---
+
+import Example from '../../../components/Example.astro';
+
+## When to use
+
+`of` is great for quickly creating a stream from a set of values or a single value.
+
+## Examples
+
+<Example level="beginner" title="Values into a stream">
+
+```ts
+import { of } from 'rxjs';
+
+of(1, 2, 3).subscribe(console.log);
+// 1
+// 2
+// 3
+```
+
+</Example>
+
+<Example level="pro" title="Initialization signal">
+
+```ts
+import { of } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+
+const init$ = of({ userId: 'u1' });
+
+const data$ = init$.pipe(
+  switchMap(({ userId }) => fetch(`/api/users/${userId}`).then((r) => r.json()))
+);
+```
+
+</Example>
+
+## Pitfalls
+
+- `of` does not flatten arrays or promises — use `from` for that.
